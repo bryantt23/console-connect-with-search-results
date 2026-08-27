@@ -1,32 +1,20 @@
 {
   // CHECK FOR MODAL & CLICK SEND BTN
   async function clickModalSendButton() {
-    const otherBtns = [...document.querySelectorAll('button')].filter(
-      button => {
-        return button.ariaLabel && button.ariaLabel.startsWith('Other');
-      }
-    );
-
-    const connectBtns = [...document.querySelectorAll('button')].filter(
-      button => {
-        return button.ariaLabel && button.ariaLabel.startsWith('Connect');
-      }
-    );
-
-    if (otherBtns.length > 0) {
-      otherBtns[0].click();
-      setTimeout(() => connectBtns[0].click(), 100);
-    }
-
     function hitSendButton() {
-      const sendBtns = [...document.querySelectorAll('button')].filter(
-        button => {
-          return button.ariaLabel && button.ariaLabel.startsWith('Send');
-        }
+      const modalRoot = document.querySelector('#interop-outlet').shadowRoot;
+
+      const sendButton = [...modalRoot.querySelectorAll('button')].find(
+        button => button.ariaLabel?.startsWith('Send')
       );
-      sendBtns[0].click();
+
+      if (!sendButton) {
+        console.log('Send button not ready');
+        return;
+      }
+      sendButton.click();
     }
-    setTimeout(hitSendButton, 500);
+    setTimeout(hitSendButton, 1500);
   }
 
   function delayedLoop(myArray) {
@@ -42,7 +30,7 @@
         setTimeout(clickModalSendButton, 1000);
         index++;
 
-        setTimeout(loop, 2000);
+        setTimeout(loop, 3500);
       }
 
       loop();
@@ -51,30 +39,24 @@
 
   async function connectLoop() {
     // get invite buttons
-    const inviteButtons = [...document.querySelectorAll('button')].filter(
-      button => button.ariaLabel && button.ariaLabel.startsWith('Invite')
-    );
+    const connectLinks = [...document.querySelectorAll('a[aria-label^="Invite "][aria-label$=" to connect"]')];
 
-    await delayedLoop(inviteButtons);
+    await delayedLoop(connectLinks);
     loadNextPage();
   }
 
   function loadNextPage() {
-    const paginationButtons = document.querySelectorAll(
-      '.artdeco-pagination__indicator--number button'
+    const nextButton = document.querySelector(
+      'button[data-testid="pagination-controls-next-button-visible"]'
     );
-    paginationButtons.forEach((button, index) => {
-      if (button.parentNode.classList.contains('active')) {
-        //this button is the currently selected page, click on the next page button if it's available
-        if (paginationButtons[index + 1]) {
-          paginationButtons[index + 1].click();
-        }
-        //exit loop
-        return;
-      }
-    });
 
-    setTimeout(connectLoop, 3333);
+    if (!nextButton) {
+      console.log('No next-page button found');
+      return;
+    }
+
+    nextButton.click();
+    setTimeout(connectLoop, 5000);
   }
 
   connectLoop();
