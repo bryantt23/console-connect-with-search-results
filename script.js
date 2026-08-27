@@ -55,26 +55,22 @@
       button => button.ariaLabel && button.ariaLabel.startsWith('Invite')
     );
 
-    await delayedLoop(inviteButtons);
+    // await delayedLoop(inviteButtons);
     loadNextPage();
   }
 
   function loadNextPage() {
-    const paginationButtons = document.querySelectorAll(
-      '.artdeco-pagination__indicator--number button'
+    const nextButton = document.querySelector(
+      'button[data-testid="pagination-controls-next-button-visible"]'
     );
-    paginationButtons.forEach((button, index) => {
-      if (button.parentNode.classList.contains('active')) {
-        //this button is the currently selected page, click on the next page button if it's available
-        if (paginationButtons[index + 1]) {
-          paginationButtons[index + 1].click();
-        }
-        //exit loop
-        return;
-      }
-    });
 
-    setTimeout(connectLoop, 3333);
+    if (!nextButton) {
+      console.log('No next-page button found');
+      return;
+    }
+
+    nextButton.click();
+    setTimeout(loadNextPage, 3333);
   }
 
   connectLoop();
