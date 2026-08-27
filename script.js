@@ -42,7 +42,7 @@
     const connectLinks = [...document.querySelectorAll('a[aria-label^="Invite "][aria-label$=" to connect"]')];
 
     await delayedLoop(connectLinks);
-    // loadNextPage();
+    loadNextPage();
   }
 
   function loadNextPage() {
@@ -56,7 +56,7 @@
     }
 
     nextButton.click();
-    setTimeout(loadNextPage, 3333);
+    setTimeout(connectLoop, 5000);
   }
 
   connectLoop();
